@@ -357,8 +357,11 @@ with ui.column().classes('w-full items-center px-4 py-8 max-w-7xl mx-auto'):
 # ==========================================
 # RUN
 # ==========================================
+import os
+
 ui.run(
     title="Leetcode Solution Uploader",
     dark=True,
-    port=8081
+    host="0.0.0.0",
+    port=int(os.environ.get("PORT", 8080))
 )
