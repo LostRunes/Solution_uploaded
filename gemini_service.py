@@ -23,7 +23,8 @@ Convert the given CPP solution into:
 1. Java
 2. C
 
-make sure to add comments
+make NO changes in the cpp code or comments, output it as it is.
+make sure to add comments for java and C.
 
 Also determine:
 
