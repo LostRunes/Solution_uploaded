@@ -53,8 +53,11 @@ CPP CODE:
     text = response.text.strip()
 
     if text.startswith("```json"):
-        text = text.replace("```json", "")
-        text = text.replace("```", "")
-        text = text.strip()
+        text = text[7:]
+    if text.endswith("```"):
+        text = text[:-3]
+    text = text.strip()
 
-    return json.loads(text)
+    data = json.loads(text)
+    data["C++"] = cpp_code
+    return data
