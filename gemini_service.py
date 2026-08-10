@@ -22,9 +22,10 @@ Convert the given CPP solution into:
 
 1. Java
 2. C
+3. Python
 
 make NO changes in the cpp code or comments, output it as it is.
-make sure to add comments for java and C.
+make sure to add comments for Java, C, and Python.
 
 Also determine:
 
@@ -39,6 +40,7 @@ Format:
     "C++":"...",
     "Java":"...",
     "C":"...",
+    "Python":"...",
     "time_complexity":"...",
     "space_complexity":"..."
 }}

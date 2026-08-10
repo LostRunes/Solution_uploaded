@@ -162,6 +162,7 @@ async def generate():
         cpp_preview.value = generated_data["C++"]
         java_preview.value = generated_data["Java"]
         c_preview.value = generated_data["C"]
+        python_preview.value = generated_data["Python"]
 
         time_val_label.set_text(generated_data['time_complexity'])
         space_val_label.set_text(generated_data['space_complexity'])
@@ -191,7 +192,7 @@ def save():
     qid = selected_question["id"]
 
     try:
-        for lang in ["C++", "Java", "C"]:
+        for lang in ["C++", "Java", "C", "Python"]:
             save_solution(
                 question_id=qid,
                 heading=heading_input.value or f"{selected_question['question_name']} Solution",
@@ -328,6 +329,7 @@ with ui.column().classes('w-full items-center px-4 py-8 max-w-7xl mx-auto'):
                     cpp_tab = ui.tab('C++').classes('text-slate-300 hover:text-white')
                     java_tab = ui.tab('Java').classes('text-slate-300 hover:text-white')
                     c_tab = ui.tab('C').classes('text-slate-300 hover:text-white')
+                    python_tab = ui.tab('Python').classes('text-slate-300 hover:text-white')
 
                 with ui.tab_panels(tabs, value=cpp_tab).classes('w-full bg-transparent'):
                     # C++ Tab Panel
@@ -350,6 +352,13 @@ with ui.column().classes('w-full items-center px-4 py-8 max-w-7xl mx-auto'):
                             ui.label("Generated C Code").classes("text-xs text-slate-400 font-medium")
                             ui.button(icon="content_copy", on_click=lambda: copy_to_clipboard(c_preview)).props('flat round color=grey')
                         c_preview = ui.textarea().props('dark readonly outlined rows=14').classes('w-full code-editor')
+
+                    # Python Tab Panel
+                    with ui.tab_panel(python_tab).classes('p-0 pt-4 gap-3'):
+                        with ui.row().classes('w-full justify-between items-center mb-2'):
+                            ui.label("Generated Python Code").classes("text-xs text-slate-400 font-medium")
+                            ui.button(icon="content_copy", on_click=lambda: copy_to_clipboard(python_preview)).props('flat round color=grey')
+                        python_preview = ui.textarea().props('dark readonly outlined rows=14').classes('w-full code-editor')
 
                 # Save Button
                 ui.button("Save Selected Solutions", on_click=save).classes('w-full py-3 mt-2 text-sm font-semibold rounded-xl text-white').props('color=indigo-7')
