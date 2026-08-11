@@ -3,7 +3,8 @@ from nicegui import app, ui
 
 from supabase_service import (
     get_questions,
-    save_solution
+    save_solution,
+    delete_solutions
 )
 
 from gemini_service import (
@@ -81,6 +82,15 @@ ui.add_head_html("""
         transition: all 0.2s ease;
     }
     .gradient-btn-success:hover {
+        filter: brightness(1.1);
+        transform: translateY(-1px);
+    }
+
+    .gradient-btn-danger {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+        transition: all 0.2s ease;
+    }
+    .gradient-btn-danger:hover {
         filter: brightness(1.1);
         transform: translateY(-1px);
     }
@@ -183,34 +193,76 @@ async def background_generate(code):
 
 
 def save():
-    global generated_data
-
-    if not generated_data:
-        ui.notify("Please generate the solutions first", color="warning", icon="warning")
+    if not question_select.value:
+        ui.notify("Select a question first", color="warning", icon="error")
         return
 
-    qid = selected_question["id"]
+    q = question_map[question_select.value]
+    qid = q["id"]
 
     try:
-        for lang in ["C++", "Java", "C", "Python"]:
-            save_solution(
-                question_id=qid,
-                heading=heading_input.value or f"{selected_question['question_name']} Solution",
-                priority_order=int(priority_input.value or 1),
-                language=lang,
-                solution=generated_data[lang],
-                time_complexity=generated_data["time_complexity"],
-                space_complexity=generated_data["space_complexity"]
-            )
+        # Save each language's solution using the value currently in its respective preview textarea
+        save_solution(
+            question_id=qid,
+            heading=heading_input.value or f"{q['question_name']} Solution",
+            priority_order=int(priority_input.value or 1),
+            language="C++",
+            solution=cpp_preview.value,
+            time_complexity=time_val_label.text or "-",
+            space_complexity=space_val_label.text or "-"
+        )
+        save_solution(
+            question_id=qid,
+            heading=heading_input.value or f"{q['question_name']} Solution",
+            priority_order=int(priority_input.value or 1),
+            language="Java",
+            solution=java_preview.value,
+            time_complexity=time_val_label.text or "-",
+            space_complexity=space_val_label.text or "-"
+        )
+        save_solution(
+            question_id=qid,
+            heading=heading_input.value or f"{q['question_name']} Solution",
+            priority_order=int(priority_input.value or 1),
+            language="C",
+            solution=c_preview.value,
+            time_complexity=time_val_label.text or "-",
+            space_complexity=space_val_label.text or "-"
+        )
+        save_solution(
+            question_id=qid,
+            heading=heading_input.value or f"{q['question_name']} Solution",
+            priority_order=int(priority_input.value or 1),
+            language="Python",
+            solution=python_preview.value,
+            time_complexity=time_val_label.text or "-",
+            space_complexity=space_val_label.text or "-"
+        )
 
         ui.notify("Saved successfully!", color="positive", icon="cloud_done")
     except Exception as e:
         ui.notify(f"Save error: {str(e)}", color="negative", icon="error")
 
 
+def delete_current_solutions():
+    if not question_select.value:
+        ui.notify("Please select a question first", color="warning", icon="error")
+        return
+
+    q = question_map[question_select.value]
+    qid = q["id"]
+
+    try:
+        delete_solutions(qid)
+        ui.notify(f"Deleted all solutions for: {q['question_name']}", color="positive", icon="delete_forever")
+    except Exception as e:
+        ui.notify(f"Delete error: {str(e)}", color="negative", icon="error")
+
+
 async def generate_and_save():
     await generate()
-    if generated_data:
+    # Check if we have some code in the preview
+    if cpp_preview.value.strip():
         save()
 
 
@@ -337,31 +389,33 @@ with ui.column().classes('w-full items-center px-4 py-8 max-w-7xl mx-auto'):
                         with ui.row().classes('w-full justify-between items-center mb-2'):
                             ui.label("Generated C++ Code").classes("text-xs text-slate-400 font-medium")
                             ui.button(icon="content_copy", on_click=lambda: copy_to_clipboard(cpp_preview)).props('flat round color=grey')
-                        cpp_preview = ui.textarea().props('dark readonly outlined rows=14').classes('w-full code-editor')
+                        cpp_preview = ui.textarea().props('dark outlined rows=14').classes('w-full code-editor')
 
                     # Java Tab Panel
                     with ui.tab_panel(java_tab).classes('p-0 pt-4 gap-3'):
                         with ui.row().classes('w-full justify-between items-center mb-2'):
                             ui.label("Generated Java Code").classes("text-xs text-slate-400 font-medium")
                             ui.button(icon="content_copy", on_click=lambda: copy_to_clipboard(java_preview)).props('flat round color=grey')
-                        java_preview = ui.textarea().props('dark readonly outlined rows=14').classes('w-full code-editor')
+                        java_preview = ui.textarea().props('dark outlined rows=14').classes('w-full code-editor')
 
                     # C Tab Panel
                     with ui.tab_panel(c_tab).classes('p-0 pt-4 gap-3'):
                         with ui.row().classes('w-full justify-between items-center mb-2'):
                             ui.label("Generated C Code").classes("text-xs text-slate-400 font-medium")
                             ui.button(icon="content_copy", on_click=lambda: copy_to_clipboard(c_preview)).props('flat round color=grey')
-                        c_preview = ui.textarea().props('dark readonly outlined rows=14').classes('w-full code-editor')
+                        c_preview = ui.textarea().props('dark outlined rows=14').classes('w-full code-editor')
 
                     # Python Tab Panel
                     with ui.tab_panel(python_tab).classes('p-0 pt-4 gap-3'):
                         with ui.row().classes('w-full justify-between items-center mb-2'):
                             ui.label("Generated Python Code").classes("text-xs text-slate-400 font-medium")
                             ui.button(icon="content_copy", on_click=lambda: copy_to_clipboard(python_preview)).props('flat round color=grey')
-                        python_preview = ui.textarea().props('dark readonly outlined rows=14').classes('w-full code-editor')
+                        python_preview = ui.textarea().props('dark outlined rows=14').classes('w-full code-editor')
 
-                # Save Button
-                ui.button("Save Selected Solutions", on_click=save).classes('w-full py-3 mt-2 text-sm font-semibold rounded-xl text-white').props('color=indigo-7')
+                # Action Buttons
+                with ui.row().classes('w-full gap-3 mt-2'):
+                    ui.button("Save Solutions", on_click=save).classes('gradient-btn-primary grow py-3 text-sm font-semibold rounded-xl text-white')
+                    ui.button("Delete Solutions", on_click=delete_current_solutions).classes('gradient-btn-danger grow py-3 text-sm font-semibold rounded-xl text-white')
 
 # ==========================================
 # RUN

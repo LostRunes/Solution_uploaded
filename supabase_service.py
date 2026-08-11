@@ -44,3 +44,13 @@ def save_solution(
         })
         .execute()
     )
+
+
+def delete_solutions(question_id):
+    return (
+        supabase
+        .table("leet_solution")
+        .delete()
+        .eq("question_id", question_id)
+        .execute()
+    )
